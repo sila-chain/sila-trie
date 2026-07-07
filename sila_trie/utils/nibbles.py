@@ -6,19 +6,19 @@ from typing import (
     Union,
 )
 
-from eth_utils import (
+from sil_utils import (
     to_tuple,
 )
-from eth_utils.toolz import (
+from sil_utils.toolz import (
     partition,
 )
 
-from trie.constants import (
+from sila_trie.constants import (
     HP_FLAG_0,
     HP_FLAG_2,
     NIBBLE_TERMINATOR,
 )
-from trie.exceptions import (
+from sila_trie.exceptions import (
     InvalidNibbles,
 )
 

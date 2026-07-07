@@ -3,7 +3,7 @@ from hypothesis import (
     strategies as st,
 )
 
-from trie.utils.nibbles import (
+from sila_trie.utils.nibbles import (
     bytes_to_nibbles,
     nibbles_to_bytes,
 )

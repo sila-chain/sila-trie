@@ -1,10 +1,10 @@
 import pytest
 
-from trie.exceptions import (
+from sila_trie.exceptions import (
     InvalidNode,
     ValidationError,
 )
-from trie.utils.nodes import (
+from sila_trie.utils.nodes import (
     consume_common_prefix,
     encode_branch_node,
     encode_kv_node,
@@ -87,7 +87,7 @@ def test_consume_common_prefix(left, right, expected):
         (b"\x02", None),
     ),
 )
-def test_binary_trie_node_parsing(node, expected_output):
+def test_binary_sila_trie_node_parsing(node, expected_output):
     if expected_output:
         assert expected_output == parse_node(node)
     else:
@@ -123,7 +123,7 @@ def test_binary_trie_node_parsing(node, expected_output):
         (b"\x02", b"", None),
     ),
 )
-def test_encode_binary_trie_kv_node(keypath, node, expected_output):
+def test_encode_binary_sila_trie_kv_node(keypath, node, expected_output):
     if expected_output:
         assert expected_output == encode_kv_node(keypath, node)
     else:
@@ -160,7 +160,7 @@ def test_encode_binary_trie_kv_node(keypath, node, expected_output):
         (b"\x01" * 33, b"\x01" * 32, None),
     ),
 )
-def test_encode_binary_trie_branch_node(
+def test_encode_binary_sila_trie_branch_node(
     left_child_node_hash, right_child_node_hash, expected_output
 ):
     if expected_output:
@@ -181,7 +181,7 @@ def test_encode_binary_trie_branch_node(
         (range(5), None),
     ),
 )
-def test_encode_binary_trie_leaf_node(value, expected_output):
+def test_encode_binary_sila_trie_leaf_node(value, expected_output):
     if expected_output:
         assert expected_output == encode_leaf_node(value)
     else:

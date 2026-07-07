@@ -20,7 +20,7 @@ NODE_TYPE_LEAF: int = 1
 NODE_TYPE_EXTENSION: int = 2
 NODE_TYPE_BRANCH: int = 3
 
-# Constants for Binary Trie
+# Constants for Binary SilaTrie
 EXP: Tuple[int, ...] = tuple(reversed(tuple(2**i for i in range(8))))
 
 TWO_BITS: Tuple[bytes, bytes, bytes, bytes] = (bytes([0, 0]), bytes([0, 1]), bytes([1, 0]), bytes([1, 1]))
@@ -30,7 +30,7 @@ PREFIX_100000: bytes = bytes([1, 0, 0, 0, 0, 0])
 KV_TYPE: int = 0
 BRANCH_TYPE: int = 1
 LEAF_TYPE: int = 2
-BINARY_TRIE_NODE_TYPES: Tuple[int, int, int] = (0, 1, 2)
+BINARY_SILA_TRIE_NODE_TYPES: Tuple[int, int, int] = (0, 1, 2)
 KV_TYPE_PREFIX: bytes = bytes([0])
 BRANCH_TYPE_PREFIX: bytes = bytes([1])
 LEAF_TYPE_PREFIX: bytes = bytes([2])

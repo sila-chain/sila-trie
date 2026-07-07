@@ -1,28 +1,28 @@
 import pytest
 
-from trie.binary import (
-    BinaryTrie,
+from sila_trie.binary import (
+    BinarySilaTrie,
 )
-from trie.branches import (
+from sila_trie.branches import (
     check_if_branch_exist,
     get_branch,
-    get_trie_nodes,
+    get_sila_trie_nodes,
     get_witness_for_key_prefix,
     if_branch_valid,
 )
-from trie.exceptions import (
+from sila_trie.exceptions import (
     InvalidKeyError,
 )
 
 
 @pytest.fixture
-def test_trie():
-    trie = BinaryTrie(db={})
-    trie.set(b"\x12\x34\x56\x78\x9a", b"9a")
-    trie.set(b"\x12\x34\x56\x78\x9b", b"9b")
-    trie.set(b"\x12\x34\x56\xff", b"ff")
+def test_sila_trie():
+    sila_trie = BinarySilaTrie(db={})
+    sila_trie.set(b"\x12\x34\x56\x78\x9a", b"9a")
+    sila_trie.set(b"\x12\x34\x56\x78\x9b", b"9b")
+    sila_trie.set(b"\x12\x34\x56\xff", b"ff")
 
-    return trie
+    return sila_trie
 
 
 @pytest.mark.parametrize(
@@ -36,9 +36,9 @@ def test_trie():
         (b"\x12\x34\x56\x78", True),
     ),
 )
-def test_branch_exist(test_trie, key_prefix, if_exist):
+def test_branch_exist(test_sila_trie, key_prefix, if_exist):
     assert (
-        check_if_branch_exist(test_trie.db, test_trie.root_hash, key_prefix) == if_exist
+        check_if_branch_exist(test_sila_trie.db, test_sila_trie.root_hash, key_prefix) == if_exist
     )
 
 
@@ -53,13 +53,13 @@ def test_branch_exist(test_trie, key_prefix, if_exist):
         (b"", False),
     ),
 )
-def test_branch(test_trie, key, key_valid):
+def test_branch(test_sila_trie, key, key_valid):
     if key_valid:
-        branch = get_branch(test_trie.db, test_trie.root_hash, key)
-        assert if_branch_valid(branch, test_trie.root_hash, key, test_trie.get(key))
+        branch = get_branch(test_sila_trie.db, test_sila_trie.root_hash, key)
+        assert if_branch_valid(branch, test_sila_trie.root_hash, key, test_sila_trie.get(key))
     else:
         with pytest.raises(InvalidKeyError):
-            get_branch(test_trie.db, test_trie.root_hash, key)
+            get_branch(test_sila_trie.db, test_sila_trie.root_hash, key)
 
 
 @pytest.mark.parametrize(
@@ -106,8 +106,8 @@ def test_branch(test_trie, key, key_valid):
         (32 * b"\x00", []),
     ),
 )
-def test_get_trie_nodes(test_trie, root, nodes):
-    assert set(nodes) == set(get_trie_nodes(test_trie.db, root))
+def test_get_sila_trie_nodes(test_sila_trie, root, nodes):
+    assert set(nodes) == set(get_sila_trie_nodes(test_sila_trie.db, root))
 
 
 @pytest.mark.parametrize(
@@ -168,11 +168,11 @@ def test_get_trie_nodes(test_trie, root, nodes):
         ),
     ),
 )
-def test_get_witness_for_key_prefix(test_trie, key, nodes):
+def test_get_witness_for_key_prefix(test_sila_trie, key, nodes):
     if nodes:
         assert set(nodes) == set(
-            get_witness_for_key_prefix(test_trie.db, test_trie.root_hash, key)
+            get_witness_for_key_prefix(test_sila_trie.db, test_sila_trie.root_hash, key)
         )
     else:
         with pytest.raises(InvalidKeyError):
-            get_witness_for_key_prefix(test_trie.db, test_trie.root_hash, key)
+            get_witness_for_key_prefix(test_sila_trie.db, test_sila_trie.root_hash, key)

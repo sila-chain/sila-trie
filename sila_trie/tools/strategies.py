@@ -2,14 +2,14 @@ from hypothesis import (
     strategies as st,
 )
 
-from trie import (
-    HexaryTrie,
+from sila_trie import (
+    HexarySilaTrie,
 )
 
 
 @st.composite
-def random_trie_strategy(draw):
-    trie_items = draw(
+def random_sila_trie_strategy(draw):
+    sila_trie_items = draw(
         st.lists(
             st.tuples(
                 # key
@@ -22,23 +22,23 @@ def random_trie_strategy(draw):
         )
     )
 
-    trie = HexaryTrie({})
-    for key, value in trie_items:
-        trie[key] = value
-    return trie, dict(trie_items)
+    sila_trie = HexarySilaTrie({})
+    for key, value in sila_trie_items:
+        sila_trie[key] = value
+    return sila_trie, dict(sila_trie_items)
 
 
 @st.composite
-def trie_keys_with_extensions(draw, allow_empty_trie=True):
+def sila_trie_keys_with_extensions(draw, allow_empty_sila_trie=True):
     """
-    Build trie keys that tend to have lots of extension/branch/leaf nodes.
+    Build sila_trie keys that tend to have lots of extension/branch/leaf nodes.
     Anecdotally, this was more likely to produce examples like the one
-    in test_trie_walk_root_change_with_traverse() about TraversedPartialPath.
+    in test_sila_trie_walk_root_change_with_traverse() about TraversedPartialPath.
     """
-    # Simplest possible trie: an empty trie
+    # Simplest possible sila_trie: an empty sila_trie
     # Test it about once, on average, per run of 200 tests (the default example count)
-    # Also, this will shrink down to the empty trie as you shrink these integers.
-    if allow_empty_trie and draw(st.integers(min_value=0, max_value=200)) == 0:
+    # Also, this will shrink down to the empty sila_trie as you shrink these integers.
+    if allow_empty_sila_trie and draw(st.integers(min_value=0, max_value=200)) == 0:
         return ()
 
     def build_up_from_children(children):
@@ -77,10 +77,10 @@ def trie_keys_with_extensions(draw, allow_empty_trie=True):
     return tuple(set(unroll_keys(tree)))
 
 
-def trie_from_keys(keys, min_value_length=1):
-    trie = HexaryTrie({})
+def sila_trie_from_keys(keys, min_value_length=1):
+    sila_trie = HexarySilaTrie({})
     contents = {}
-    with trie.squash_changes() as batch:
+    with sila_trie.squash_changes() as batch:
         for key in keys:
             # flood 3's at the end of the value to make it longer. b'3' is
             # encoded to 0x33, so the bytes and HexBytes representation
@@ -89,4 +89,4 @@ def trie_from_keys(keys, min_value_length=1):
             batch[key] = value
             contents[key] = value
 
-    return trie, contents
+    return sila_trie, contents

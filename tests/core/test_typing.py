@@ -6,7 +6,7 @@ from hypothesis import (
     strategies as st,
 )
 
-from trie.typing import (
+from sila_trie.typing import (
     Nibbles,
 )
 

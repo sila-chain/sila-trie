@@ -9,31 +9,31 @@ from hypothesis import (
 )
 import rlp
 
-from trie import (
-    HexaryTrie,
+from sila_trie import (
+    HexarySilaTrie,
 )
-from trie.exceptions import (
+from sila_trie.exceptions import (
     MissingTraversalNode,
 )
-from trie.iter import (
+from sila_trie.iter import (
     NodeIterator,
 )
-from trie.tools.strategies import (
-    random_trie_strategy,
-    trie_from_keys,
-    trie_keys_with_extensions,
+from sila_trie.tools.strategies import (
+    random_sila_trie_strategy,
+    sila_trie_from_keys,
+    sila_trie_keys_with_extensions,
 )
-from trie.utils.nibbles import (
+from sila_trie.utils.nibbles import (
     nibbles_to_bytes,
 )
-from trie.utils.nodes import (
+from sila_trie.utils.nodes import (
     is_extension_node,
 )
 
 TESTS_DIR = os.path.dirname(os.path.dirname(__file__))
 ROOT_PROJECT_DIR = os.path.dirname(TESTS_DIR)
 NEXT_PREV_FIXTURE_PATH = os.path.join(
-    ROOT_PROJECT_DIR, "fixtures", "TrieTests", "trietestnextprev.json"
+    ROOT_PROJECT_DIR, "fixtures", "SilaSilaTrieTests", "sila_trietestnextprev.json"
 )
 RAW_NEXT_PREV_FIXTURES = [
     (os.path.basename(NEXT_PREV_FIXTURE_PATH), json.load(open(NEXT_PREV_FIXTURE_PATH)))
@@ -49,13 +49,13 @@ NEXT_PREV_FIXTURES = [
     "fixture_name,fixture",
     NEXT_PREV_FIXTURES,
 )
-def test_trie_next_prev_using_fixtures(fixture_name, fixture):
-    trie = HexaryTrie(db={})
+def test_sila_trie_next_prev_using_fixtures(fixture_name, fixture):
+    sila_trie = HexarySilaTrie(db={})
     for k in fixture["in"]:
         k = k.encode("utf-8")
-        trie[k] = k
+        sila_trie[k] = k
 
-    iterator = NodeIterator(trie)
+    iterator = NodeIterator(sila_trie)
     for point, _, nxt in fixture["tests"]:
         point = point.encode("utf-8")
         nxt = nxt.encode("utf-8")
@@ -64,10 +64,10 @@ def test_trie_next_prev_using_fixtures(fixture_name, fixture):
         assert nxt == iterator.next(point)
 
 
-@given(random_trie_strategy())
-def test_iter_next(random_trie):
-    trie, contents = random_trie
-    iterator = NodeIterator(trie)
+@given(random_sila_trie_strategy())
+def test_iter_next(random_sila_trie):
+    sila_trie, contents = random_sila_trie
+    iterator = NodeIterator(sila_trie)
 
     key = iterator.next()
 
@@ -83,26 +83,26 @@ def test_iter_next(random_trie):
         assert visited == sorted(contents.keys())
 
 
-@given(trie_keys_with_extensions(), st.integers(min_value=1, max_value=33))
-def test_iter_keys(trie_keys, min_value_length):
-    trie, contents = trie_from_keys(trie_keys, min_value_length)
-    node_iterator = NodeIterator(trie)
+@given(sila_trie_keys_with_extensions(), st.integers(min_value=1, max_value=33))
+def test_iter_keys(sila_trie_keys, min_value_length):
+    sila_trie, contents = sila_trie_from_keys(sila_trie_keys, min_value_length)
+    node_iterator = NodeIterator(sila_trie)
     visited = []
     for key in node_iterator.keys():
         visited.append(key)
     assert visited == sorted(contents.keys())
 
 
-@given(trie_keys_with_extensions(), st.integers(min_value=1, max_value=33))
+@given(sila_trie_keys_with_extensions(), st.integers(min_value=1, max_value=33))
 @example(
     # Test when the values are in reversed order (so that a larger value appears
-    #   earlier in a trie). Test that values sorted in key order, not value order.
-    trie_keys=(b"\x01\x00", b"\x01\x00\x00"),
+    #   earlier in a sila_trie). Test that values sorted in key order, not value order.
+    sila_trie_keys=(b"\x01\x00", b"\x01\x00\x00"),
     min_value_length=6,
 )
-def test_iter_values(trie_keys, min_value_length):
-    trie, contents = trie_from_keys(trie_keys, min_value_length)
-    node_iterator = NodeIterator(trie)
+def test_iter_values(sila_trie_keys, min_value_length):
+    sila_trie, contents = sila_trie_from_keys(sila_trie_keys, min_value_length)
+    node_iterator = NodeIterator(sila_trie)
     visited = []
     for value in node_iterator.values():
         visited.append(value)
@@ -112,26 +112,26 @@ def test_iter_values(trie_keys, min_value_length):
     assert visited == values_sorted_by_key
 
 
-@given(trie_keys_with_extensions(), st.integers(min_value=1, max_value=33))
-def test_iter_items(trie_keys, min_value_length):
-    trie, contents = trie_from_keys(trie_keys, min_value_length)
-    node_iterator = NodeIterator(trie)
+@given(sila_trie_keys_with_extensions(), st.integers(min_value=1, max_value=33))
+def test_iter_items(sila_trie_keys, min_value_length):
+    sila_trie, contents = sila_trie_from_keys(sila_trie_keys, min_value_length)
+    node_iterator = NodeIterator(sila_trie)
     visited = []
     for item in node_iterator.items():
         visited.append(item)
     assert visited == sorted(contents.items())
 
 
-@given(trie_keys_with_extensions(), st.integers(min_value=1, max_value=33))
-def test_iter_nodes(trie_keys, min_value_length):
-    trie, contents = trie_from_keys(trie_keys, min_value_length)
+@given(sila_trie_keys_with_extensions(), st.integers(min_value=1, max_value=33))
+def test_iter_nodes(sila_trie_keys, min_value_length):
+    sila_trie, contents = sila_trie_from_keys(sila_trie_keys, min_value_length)
     visited = set()
-    for prefix, node in NodeIterator(trie).nodes():
+    for prefix, node in NodeIterator(sila_trie).nodes():
         # Save a copy of the encoded node to check against the database
         visited.add(rlp.encode(node.raw))
         # Verify that navigating to the node directly
         # returns the same node as this iterator
-        assert node == trie.traverse(prefix)
+        assert node == sila_trie.traverse(prefix)
         # Double-check that if the node stores a value, then the implied key matches
         if node.value:
             iterated_key = nibbles_to_bytes(prefix + node.suffix)
@@ -140,21 +140,21 @@ def test_iter_nodes(trie_keys, min_value_length):
     # All nodes should be visited
     # Note that because of node embedding, the node iterator will return more nodes
     # than actually exist in the underlying DB (it returns embedded nodes as if they
-    # were not embedded). So we can't simply test that trie.db.values()
+    # were not embedded). So we can't simply test that sila_trie.db.values()
     # equals visited here.
-    assert set(trie.db.values()) - visited == set()
+    assert set(sila_trie.db.values()) - visited == set()
 
 
 def test_iter_error():
-    trie = HexaryTrie({})
-    trie[b"cat"] = b"cat"
-    trie[b"dog"] = b"dog"
-    trie[b"bird"] = b"bird"
-    raw_root_node = trie.root_node.raw
+    sila_trie = HexarySilaTrie({})
+    sila_trie[b"cat"] = b"cat"
+    sila_trie[b"dog"] = b"dog"
+    sila_trie[b"bird"] = b"bird"
+    raw_root_node = sila_trie.root_node.raw
     assert is_extension_node(raw_root_node)
     node_to_remove = raw_root_node[1]
-    trie.db.pop(node_to_remove)
-    iterator = NodeIterator(trie)
+    sila_trie.db.pop(node_to_remove)
+    iterator = NodeIterator(sila_trie)
     key = b""
     with pytest.raises(MissingTraversalNode):
         while key is not None:

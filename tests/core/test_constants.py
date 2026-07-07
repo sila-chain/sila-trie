@@ -1,18 +1,18 @@
 import collections
 
-from eth_utils import (
+from sil_utils import (
     keccak,
 )
 from rlp.codec import (
     encode_raw,
 )
 
-from trie.constants import (
+from sila_trie.constants import (
     BLANK_HASH,
     BLANK_NODE,
     BLANK_NODE_HASH,
 )
-from trie.smt import (
+from sila_trie.smt import (
     SparseMerkleTree as SMT,
 )
 

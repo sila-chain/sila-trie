@@ -1,9 +1,9 @@
-from trie.constants import (
-    BINARY_TRIE_NODE_TYPES,
+from sila_trie.constants import (
+    BINARY_SILA_TRIE_NODE_TYPES,
     BLANK_HASH,
     BLANK_NODE,
 )
-from trie.exceptions import (
+from sila_trie.exceptions import (
     ValidationError,
 )
 from typing import (
@@ -47,7 +47,7 @@ def validate_is_node(node: Any) -> None:
 
 
 def validate_is_bin_node(node: bytes) -> None:
-    if node == BLANK_HASH or node[0] in BINARY_TRIE_NODE_TYPES:
+    if node == BLANK_HASH or node[0] in BINARY_SILA_TRIE_NODE_TYPES:
         return
     else:
         raise ValidationError(f"Invalid Node: {node}")

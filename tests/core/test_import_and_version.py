@@ -1,4 +1,4 @@
 def test_import_and_version():
-    import trie
+    import sila_trie
 
-    assert isinstance(trie.__version__, str)
+    assert isinstance(sila_trie.__version__, str)

@@ -1,15 +1,15 @@
 import pytest
 
-from trie.exceptions import (
+from sila_trie.exceptions import (
     MissingTraversalNode,
-    MissingTrieNode,
+    MissingSilaTrieNode,
     TraversedPartialPath,
     ValidationError,
 )
-from trie.typing import (
+from sila_trie.typing import (
     Nibbles,
 )
-from trie.utils.nodes import (
+from sila_trie.utils.nodes import (
     annotate_node,
     compute_extension_key,
     compute_leaf_key,
@@ -25,8 +25,8 @@ from trie.utils.nodes import (
         (0xF,) * 128,  # no length limit on the prefix
     ),
 )
-def test_valid_MissingTrieNode_prefix(valid_prefix):
-    exception = MissingTrieNode(b"", b"", b"", valid_prefix)
+def test_valid_MissingSilaTrieNode_prefix(valid_prefix):
+    exception = MissingSilaTrieNode(b"", b"", b"", valid_prefix)
     assert exception.prefix == valid_prefix
     if valid_prefix is not None:
         assert str(Nibbles(valid_prefix)) in repr(exception)
@@ -45,9 +45,9 @@ def test_valid_MissingTrieNode_prefix(valid_prefix):
         ((0, -1), ValueError),
     ),
 )
-def test_invalid_MissingTrieNode_prefix(invalid_prefix, exception):
+def test_invalid_MissingSilaTrieNode_prefix(invalid_prefix, exception):
     with pytest.raises(exception):
-        MissingTrieNode(b"", b"", b"", invalid_prefix)
+        MissingSilaTrieNode(b"", b"", b"", invalid_prefix)
 
 
 @pytest.mark.parametrize(

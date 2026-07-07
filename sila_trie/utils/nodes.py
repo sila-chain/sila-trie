@@ -8,7 +8,7 @@ from typing import (
     Union,
 )
 
-from trie.constants import (
+from sila_trie.constants import (
     BLANK_NODE,
     BRANCH_TYPE,
     BRANCH_TYPE_PREFIX,
@@ -21,21 +21,21 @@ from trie.constants import (
     NODE_TYPE_EXTENSION,
     NODE_TYPE_LEAF,
 )
-from trie.exceptions import (
+from sila_trie.exceptions import (
     InvalidNode,
     ValidationError,
 )
-from trie.typing import (
-    HexaryTrieNode,
+from sila_trie.typing import (
+    HexarySilaTrieNode,
     Nibbles,
     NodeType,
     RawHexaryNode,
 )
-from trie.utils.binaries import (
+from sila_trie.utils.binaries import (
     decode_to_bin_keypath,
     encode_from_bin_keypath,
 )
-from trie.validation import (
+from sila_trie.validation import (
     validate_is_bytes,
     validate_length,
 )
@@ -134,13 +134,13 @@ def key_starts_with(full_key: Tuple, partial_key: Tuple) -> bool:
         return all(left == right for left, right in zip(full_key, partial_key))
 
 
-# Binary Trie node utils
+# Binary SilaTrie node utils
 def parse_node(node: bytes) -> Tuple[int, Optional[bytes], Optional[bytes]]:
     """
     Input: a serialized node
     """
     if node is None or node == b"":
-        raise InvalidNode("Blank node is not a valid node type in Binary Trie")
+        raise InvalidNode("Blank node is not a valid node type in Binary SilaTrie")
     elif node[0] == BRANCH_TYPE:
         if len(node) != 65:
             raise InvalidNode(
@@ -195,13 +195,13 @@ def encode_leaf_node(value: bytes) -> bytes:
     return LEAF_TYPE_PREFIX + value
 
 
-def annotate_node(node_body: RawHexaryNode) -> HexaryTrieNode:
+def annotate_node(node_body: RawHexaryNode) -> HexarySilaTrieNode:
     """
-    Normalize the raw node body to a HexaryTrieNode, for external consumption.
+    Normalize the raw node body to a HexarySilaTrieNode, for external consumption.
     """
     node_type = get_node_type(node_body)
     if node_type == NODE_TYPE_LEAF:
-        return HexaryTrieNode(
+        return HexarySilaTrieNode(
             sub_segments=(),
             value=bytes(node_body[-1]),
             suffix=Nibbles(extract_key(node_body)),
@@ -212,7 +212,7 @@ def annotate_node(node_body: RawHexaryNode) -> HexaryTrieNode:
         sub_segments = tuple(
             Nibbles((nibble,)) for nibble in range(16) if bool(node_body[nibble])
         )
-        return HexaryTrieNode(
+        return HexarySilaTrieNode(
             sub_segments=sub_segments,
             value=bytes(node_body[-1]),
             suffix=Nibbles(()),
@@ -221,7 +221,7 @@ def annotate_node(node_body: RawHexaryNode) -> HexaryTrieNode:
         )
     elif node_type == NODE_TYPE_EXTENSION:
         key_extension = extract_key(node_body)
-        return HexaryTrieNode(
+        return HexarySilaTrieNode(
             sub_segments=(Nibbles(key_extension),),
             value=b"",
             suffix=Nibbles(()),
@@ -229,8 +229,8 @@ def annotate_node(node_body: RawHexaryNode) -> HexaryTrieNode:
             node_type=NodeType(node_type),
         )
     elif node_type == NODE_TYPE_BLANK:
-        # empty trie
-        return HexaryTrieNode(
+        # empty sila_trie
+        return HexarySilaTrieNode(
             sub_segments=(),
             value=b"",
             suffix=Nibbles(()),

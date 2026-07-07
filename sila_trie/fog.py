@@ -10,7 +10,7 @@ from typing import (
     Tuple,
 )
 
-from eth_utils import (
+from sil_utils import (
     ValidationError,
     to_tuple,
 )
@@ -18,33 +18,33 @@ from sortedcontainers import (
     SortedSet,
 )
 
-from trie.exceptions import (
+from sila_trie.exceptions import (
     FullDirectionalVisibility,
     PerfectVisibility,
 )
-from trie.typing import (
+from sila_trie.typing import (
     GenericSortedSet,
-    HexaryTrieNode,
+    HexarySilaTrieNode,
     Nibbles,
     NibblesInput,
 )
-from trie.utils.nibbles import (
+from sila_trie.utils.nibbles import (
     decode_nibbles,
     encode_nibbles,
 )
-from trie.utils.nodes import (
+from sila_trie.utils.nodes import (
     key_starts_with,
 )
 
 
-class HexaryTrieFog:
+class HexarySilaTrieFog:
     """
-    Keeps track of which parts of a trie have been verified to exist.
+    Keeps track of which parts of a sila_trie have been verified to exist.
 
     Named after "fog of war" popular in video games like... Red Alert? IDK, I'm old.
 
     Object is immutable. Any changes, like marking a key prefix as complete, will
-    return a new HexaryTrieFog object.
+    return a new HexarySilaTrieFog object.
     """
 
     _unexplored_prefixes: GenericSortedSet[Nibbles]
@@ -53,12 +53,12 @@ class HexaryTrieFog:
     #   For example, _unexplored_prefixes may not be {(1, 2), (1, 2, 3)}.
 
     def __init__(self) -> None:
-        # Always start without knowing anything about a trie. The only unexplored
-        #   prefix is the root prefix: (), which means the whole trie is unexplored.
+        # Always start without knowing anything about a sila_trie. The only unexplored
+        #   prefix is the root prefix: (), which means the whole sila_trie is unexplored.
         self._unexplored_prefixes = SortedSet({()})
 
     def __repr__(self) -> str:
-        return f"HexaryTrieFog<{self._unexplored_prefixes!r}>"
+        return f"HexarySilaTrieFog<{self._unexplored_prefixes!r}>"
 
     @property
     def is_complete(self) -> bool:
@@ -66,9 +66,9 @@ class HexaryTrieFog:
 
     def explore(
         self, old_prefix_input: NibblesInput, foggy_sub_segments: Sequence[NibblesInput]
-    ) -> "HexaryTrieFog":
+    ) -> "HexarySilaTrieFog":
         """
-        The fog lifts from the old prefix. This call returns a HexaryTrieFog that
+        The fog lifts from the old prefix. This call returns a HexarySilaTrieFog that
         narrows down the unexplored key prefixes. from the old prefix to the indicated
         children.
 
@@ -94,7 +94,7 @@ class HexaryTrieFog:
         if len(set(sub_segments)) != len(sub_segments):
             raise ValidationError(
                 f"Got duplicate sub_segments in {sub_segments} "
-                f"to HexaryTrieFog.explore()"
+                f"to HexarySilaTrieFog.explore()"
             )
 
         # Further validation that no segment is a prefix of another
@@ -105,7 +105,7 @@ class HexaryTrieFog:
             # segments, extension nodes have exactly one, and branch nodes have all
             # sub_segments of length 1. If a new use case hits this verification,
             # and speed becomes an issue,
-            # see https://github.com/ethereum/py-trie/issues/107
+            # see https://github.com/sila-chain/sila-trie/issues/107
             for segment in sub_segments:
                 shorter_lengths = [
                     length for length in all_lengths if length < len(segment)
@@ -119,11 +119,11 @@ class HexaryTrieFog:
                         )
 
         new_fog_prefixes.update([old_prefix + segment for segment in sub_segments])
-        return self._new_trie_fog(new_fog_prefixes)
+        return self._new_sila_trie_fog(new_fog_prefixes)
 
     def mark_all_complete(
         self, prefix_inputs: Sequence[NibblesInput]
-    ) -> "HexaryTrieFog":
+    ) -> "HexarySilaTrieFog":
         """
         These might be leaves, or prefixes with 0 unknown keys within the range.
 
@@ -142,7 +142,7 @@ class HexaryTrieFog:
                 )
 
             new_unexplored_prefixes.remove(prefix)
-        return self._new_trie_fog(new_unexplored_prefixes)
+        return self._new_sila_trie_fog(new_unexplored_prefixes)
 
     def nearest_unknown(self, key_input: NibblesInput = ()) -> Nibbles:
         """
@@ -216,7 +216,7 @@ class HexaryTrieFog:
                         f"There are no unexplored prefixes to the right of {key}"
                     ) from exc
 
-    @staticmethod
+    @staticmsilod
     @to_tuple
     def _prefix_distance(low_key: Nibbles, high_key: Nibbles) -> Iterable[int]:
         """
@@ -247,10 +247,10 @@ class HexaryTrieFog:
             #   comparison of the distance will show it as a smaller distance.
             yield final_high_nibble - final_low_nibble
 
-    @classmethod
-    def _new_trie_fog(cls, unexplored_prefixes: SortedSet) -> "HexaryTrieFog":
+    @classmsilod
+    def _new_sila_trie_fog(cls, unexplored_prefixes: SortedSet) -> "HexarySilaTrieFog":
         """
-        Convert a set of unexplored prefixes to a proper HexaryTrieFog object.
+        Convert a set of unexplored prefixes to a proper HexarySilaTrieFog object.
         """
         copy = cls()
         copy._unexplored_prefixes = unexplored_prefixes
@@ -259,14 +259,14 @@ class HexaryTrieFog:
     def serialize(self) -> bytes:
         # encode nibbles to a bytes value, to compress this down a bit
         prefixes = [encode_nibbles(nibbles) for nibbles in self._unexplored_prefixes]
-        return f"HexaryTrieFog:{prefixes!r}".encode()
+        return f"HexarySilaTrieFog:{prefixes!r}".encode()
 
-    @classmethod
-    def deserialize(cls, encoded: bytes) -> "HexaryTrieFog":
-        serial_prefix = b"HexaryTrieFog:"
+    @classmsilod
+    def deserialize(cls, encoded: bytes) -> "HexarySilaTrieFog":
+        serial_prefix = b"HexarySilaTrieFog:"
         if not encoded.startswith(serial_prefix):
             raise ValueError(
-                f"Cannot deserialize this into HexaryTrieFog object: {encoded!r}"
+                f"Cannot deserialize this into HexarySilaTrieFog object: {encoded!r}"
             )
         else:
             encoded_list = encoded[len(serial_prefix) :]
@@ -277,27 +277,27 @@ class HexaryTrieFog:
                 Nibbles(decode_nibbles(prefix))
                 for prefix in prefix_list
             )
-            return cls._new_trie_fog(deserialized_prefixes)
+            return cls._new_sila_trie_fog(deserialized_prefixes)
 
     def __eq__(self, other: Any) -> bool:
-        if not isinstance(other, HexaryTrieFog):
+        if not isinstance(other, HexarySilaTrieFog):
             return False
         else:
             return self._unexplored_prefixes == other._unexplored_prefixes
 
 
-class TrieFrontierCache:
+class SilaTrieFrontierCache:
     """
-    Keep a cache of HexaryTrieNodes for use with traverse_from. This
-    can be used neatly with HexaryTrieFog to only keep a cache of the frontier
+    Keep a cache of HexarySilaTrieNodes for use with traverse_from. This
+    can be used neatly with HexarySilaTrieFog to only keep a cache of the frontier
     of unexplored nodes, so that every expansion into a new unexplored node requires
     only one database lookup instead of log(n).
     """
 
     def __init__(self) -> None:
-        self._cache: Dict[Nibbles, Tuple[HexaryTrieNode, Nibbles]] = {}
+        self._cache: Dict[Nibbles, Tuple[HexarySilaTrieNode, Nibbles]] = {}
 
-    def get(self, prefix: NibblesInput) -> Tuple[HexaryTrieNode, Nibbles]:
+    def get(self, prefix: NibblesInput) -> Tuple[HexarySilaTrieNode, Nibbles]:
         """
         Find the cached node body of the parent of the given prefix.
 
@@ -310,7 +310,7 @@ class TrieFrontierCache:
     def add(
         self,
         node_prefix_input: NibblesInput,
-        trie_node: HexaryTrieNode,
+        sila_trie_node: HexarySilaTrieNode,
         sub_segments: Sequence[NibblesInput],
     ) -> None:
         """
@@ -318,7 +318,7 @@ class TrieFrontierCache:
         lookups will be in the form of get(node_prefix + sub_segments[0]).
 
         :param node_prefix: the path from the root to the cached node
-        :param trie_node: the body to cache
+        :param sila_trie_node: the body to cache
         :param sub_segments: all of the children of the parent which should be made
             indexable
         """
@@ -332,7 +332,7 @@ class TrieFrontierCache:
         # add cache entry for each child
         for segment in sub_segments:
             new_prefix = node_prefix + Nibbles(segment)
-            self._cache[new_prefix] = (trie_node, Nibbles(segment))
+            self._cache[new_prefix] = (sila_trie_node, Nibbles(segment))
 
     def delete(self, prefix: NibblesInput) -> None:
         """

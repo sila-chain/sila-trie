@@ -1,6 +1,6 @@
 # flake8: NOQA: E501
-# This proves that the key below does not exist on the trie rooted at this state
-# root. It was obtained by querying geth via the LES protocol
+# This proves that the key below does not exist on the sila_trie rooted at this state
+# root. It was obtained by querying gsil via the LES protocol
 state_root = b"Gu\xd8\x85\xf5/\x83:e\xf5\x9e0\x0b\xce\x86J\xcc\xe4.0\xc8#\xdaW\xb3\xbd\xd0).\x91\x17\xe8"
 key = b"A\xb1\xa0d\x97R\xaf\x1b(\xb3\xdc)\xa1Un\xeex\x1eJL:\x1f\x7fS\xf9\x0f\xa84\xde\t\x8cM"
 proof = (

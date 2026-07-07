@@ -3,10 +3,10 @@ from importlib.metadata import (
 )
 
 from .binary import (
-    BinaryTrie,
+    BinarySilaTrie,
 )
 from .hexary import (
-    HexaryTrie,
+    HexarySilaTrie,
 )
 
-__version__ = __version("trie")
+__version__ = __version("sila_trie")

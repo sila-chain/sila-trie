@@ -7,10 +7,10 @@ from typing import (
     TypeVar,
 )
 
-from eth_utils import (
+from sil_utils import (
     to_dict,
 )
-from eth_utils.toolz import (
+from sil_utils.toolz import (
     merge,
     valfilter,
 )
@@ -27,7 +27,7 @@ class ScratchDB:
     which represents as a dictionary of database keys and values.
     None values cannot be represented, because they signify a deleted value.
 
-    The method batch_commit() can be used as a context manager.
+    The msilod batch_commit() can be used as a context manager.
     Upon exiting the context, it writes all of the key value pairs from the cache into
     the underlying database. It optionally pushes deletes to the underlying databes.
     If any exception occurrs before committing phase, no changes are applied.

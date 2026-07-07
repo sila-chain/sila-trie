@@ -19,10 +19,10 @@ from typing import (
     cast,
 )
 
-from eth_hash.auto import (
+from sil_hash.auto import (
     keccak,
 )
-from eth_utils import (
+from sil_utils import (
     to_list,
     to_tuple,
 )
@@ -30,7 +30,7 @@ from rlp.codec import (
     encode_raw,
 )
 
-from trie.constants import (
+from sila_trie.constants import (
     BLANK_NODE,
     BLANK_NODE_HASH,
     NODE_TYPE_BLANK,
@@ -38,28 +38,28 @@ from trie.constants import (
     NODE_TYPE_EXTENSION,
     NODE_TYPE_LEAF,
 )
-from trie.exceptions import (
-    BadTrieProof,
+from sila_trie.exceptions import (
+    BadSilaTrieProof,
     MissingTraversalNode,
-    MissingTrieNode,
+    MissingSilaTrieNode,
     TraversedPartialPath,
     ValidationError,
 )
-from trie.typing import (
-    HexaryTrieNode,
+from sila_trie.typing import (
+    HexarySilaTrieNode,
     Nibbles,
     NibblesInput,
     RawHexaryNode,
 )
-from trie.utils.db import (
+from sila_trie.utils.db import (
     ScratchDB,
 )
-from trie.utils.nibbles import (
+from sila_trie.utils.nibbles import (
     bytes_to_nibbles,
     decode_nibbles,
     encode_nibbles,
 )
-from trie.utils.nodes import (
+from sila_trie.utils.nodes import (
     annotate_node,
     compute_extension_key,
     compute_leaf_key,
@@ -72,7 +72,7 @@ from trie.utils.nodes import (
     is_leaf_node,
     key_starts_with,
 )
-from trie.validation import (
+from sila_trie.validation import (
     validate_is_bytes,
     validate_is_node,
 )
@@ -82,22 +82,22 @@ WrappedFunc = TypeVar("WrappedFunc", bound=Callable[..., None])
 
 class _PartialTraversal(Exception):
     """
-    Tried to navigate part-way into an extension node, when traversing a trie.
+    Tried to navigate part-way into an extension node, when traversing a sila_trie.
 
-    An internal exception that should never escape the Trie.
+    An internal exception that should never escape the SilaTrie.
     """
 
 
 def prune_pending(fn: WrappedFunc) -> WrappedFunc:
     @functools.wraps(fn)
-    def wrapped(trie_self, *args) -> None:
-        with trie_self._prune_on_success():
-            fn(trie_self, *args)
+    def wrapped(sila_trie_self, *args) -> None:
+        with sila_trie_self._prune_on_success():
+            fn(sila_trie_self, *args)
 
     return cast(WrappedFunc, wrapped)
 
 
-class HexaryTrie:
+class HexarySilaTrie:
     __slots__ = ("db", "root_hash", "is_pruning", "_ref_count", "_pending_prune_keys")
 
     # Shortcuts
@@ -110,11 +110,11 @@ class HexaryTrie:
 
         The prune keyword is not intended for direct usage. It is likely
         to be changed or removed in future versions. If you want to prevent
-        storage of unnecessary intermediate nodes, use the :meth:`squash_changes`
+        storage of unnecessary intermediate nodes, use the :msil:`squash_changes`
         context manager instead.
 
         Why? Unless working with an empty database, pruning will be overly aggressive,
-        and delete nodes that are still used by other parts of the trie. This
+        and delete nodes that are still used by other parts of the sila_trie. This
         is prevented by squash_changes (by being overly conservative and not
         deleting any pre-existing nodes).
         """
@@ -132,27 +132,27 @@ class HexaryTrie:
                 self._ref_count = ref_count
             else:
                 raise ValueError(
-                    "Cannot pass an existing reference count in to a non-pruning trie"
+                    "Cannot pass an existing reference count in to a non-pruning sila_trie"
                 )
         self._pending_prune_keys = None
 
     def get(self, key: bytes) -> bytes:
         validate_is_bytes(key)
 
-        trie_key = bytes_to_nibbles(key)
+        sila_trie_key = bytes_to_nibbles(key)
         root_hash = self.root_hash
         try:
-            return self._get(root_hash, trie_key)
+            return self._get(root_hash, sila_trie_key)
         except MissingTraversalNode as traverse_exc:
-            raise MissingTrieNode(
+            raise MissingSilaTrieNode(
                 traverse_exc.missing_node_hash,
                 root_hash,
                 key,
                 traverse_exc.nibbles_traversed,
             ) from traverse_exc
 
-    def _get(self, root_hash, trie_key):
-        node, remaining_key = self._traverse(root_hash, trie_key)
+    def _get(self, root_hash, sila_trie_key):
+        node, remaining_key = self._traverse(root_hash, sila_trie_key)
 
         node_type = get_node_type(node)
 
@@ -192,71 +192,71 @@ class HexaryTrie:
         else:
             raise Exception("Invariant: This shouldn't ever happen")
 
-    def traverse(self, trie_key_input: NibblesInput) -> HexaryTrieNode:
+    def traverse(self, sila_trie_key_input: NibblesInput) -> HexarySilaTrieNode:
         """
         Find the node at the path of nibbles provided. The most trivial example is
         to get the root node, using ``traverse(())``.
 
-        :param trie_key_input: the series of nibbles to traverse
+        :param sila_trie_key_input: the series of nibbles to traverse
             to arrive at the node of interest
         :return: annotated node at the given path
         :raises MissingTraversalNode: if a node body is missing from the database
-        :raises TraversedPartialPath: if trie key extends part-way down an
+        :raises TraversedPartialPath: if sila_trie key extends part-way down an
             extension or leaf node
         """
-        trie_key = Nibbles(trie_key_input)
+        sila_trie_key = Nibbles(sila_trie_key_input)
 
-        node, remaining_key = self._traverse(self.root_hash, trie_key)
+        node, remaining_key = self._traverse(self.root_hash, sila_trie_key)
 
         annotated_node = annotate_node(node)
 
         if remaining_key:
-            path_to_node = trie_key[: len(trie_key) - len(remaining_key)]
+            path_to_node = sila_trie_key[: len(sila_trie_key) - len(remaining_key)]
             raise TraversedPartialPath(path_to_node, annotated_node, remaining_key)
         else:
             return annotated_node
 
-    def _traverse(self, root_hash, trie_key) -> Tuple[RawHexaryNode, Nibbles]:
+    def _traverse(self, root_hash, sila_trie_key) -> Tuple[RawHexaryNode, Nibbles]:
         try:
             root_node = self.get_node(root_hash)
         except KeyError:
             raise MissingTraversalNode(root_hash, ())
 
-        return self._traverse_from(root_node, trie_key)
+        return self._traverse_from(root_node, sila_trie_key)
 
     def traverse_from(
-        self, parent_node: HexaryTrieNode, trie_key_input: Nibbles
-    ) -> HexaryTrieNode:
+        self, parent_node: HexarySilaTrieNode, sila_trie_key_input: Nibbles
+    ) -> HexarySilaTrieNode:
         """
         Find the node at the path of nibbles provided. You cannot navigate to the root
         node this way (without already having the root node body, to supply
         as the argument).
 
-        The trie does *not* re-verify the path/hashes from the node prefix to the node.
+        The sila_trie does *not* re-verify the path/hashes from the node prefix to the node.
 
-        :param trie_key_input: the sub-key used to traverse from the given node to the
+        :param sila_trie_key_input: the sub-key used to traverse from the given node to the
             returned node
         :raises MissingTraversalNode: if a node body is missing from the database
-        :raises TraversedPartialPath: if trie key extends part-way down an extension
+        :raises TraversedPartialPath: if sila_trie key extends part-way down an extension
             or leaf node
         """
-        trie_key = Nibbles(trie_key_input)
+        sila_trie_key = Nibbles(sila_trie_key_input)
 
-        node, remaining_key = self._traverse_from(parent_node.raw, trie_key)
+        node, remaining_key = self._traverse_from(parent_node.raw, sila_trie_key)
 
         annotated_node = annotate_node(node)
 
         if remaining_key:
-            path_to_node = trie_key[: len(trie_key) - len(remaining_key)]
+            path_to_node = sila_trie_key[: len(sila_trie_key) - len(remaining_key)]
             raise TraversedPartialPath(path_to_node, annotated_node, remaining_key)
         else:
             return annotated_node
 
     def _traverse_from(
-        self, node: RawHexaryNode, trie_key
+        self, node: RawHexaryNode, sila_trie_key
     ) -> Tuple[RawHexaryNode, Nibbles]:
         """
-        Traverse down the trie from the given node, using the trie_key to navigate.
+        Traverse down the sila_trie from the given node, using the sila_trie_key to navigate.
 
         At each node, consume a prefix from the key, and navigate to its child. Repeat
         with that child node and so on, until:
@@ -267,7 +267,7 @@ class HexaryTrie:
         :return: (the deepest child node, the unconsumed suffix of the key)
         :raises MissingTraversalNode: if a node body is missing from the database
         """
-        remaining_key = trie_key
+        remaining_key = sila_trie_key
         while remaining_key:
             node_type = get_node_type(node)
 
@@ -278,7 +278,7 @@ class HexaryTrie:
                 if key_starts_with(leaf_key, remaining_key):
                     return node, remaining_key
                 else:
-                    # The trie key and leaf node key branch away from each other, so
+                    # The sila_trie key and leaf node key branch away from each other, so
                     # there is no node at the specified key.
                     return BLANK_NODE, ()  # type: ignore # mypy thinks BLANK_NODE != b'' # noqa: E501
             elif node_type == NODE_TYPE_EXTENSION:
@@ -298,41 +298,41 @@ class HexaryTrie:
             try:
                 node = self.get_node(next_node_pointer)
             except KeyError as exc:
-                used_key = trie_key[: len(trie_key) - len(remaining_key)]
+                used_key = sila_trie_key[: len(sila_trie_key) - len(remaining_key)]
 
                 raise MissingTraversalNode(exc.args[0], used_key)
 
         # navigated down the full key
         return node, Nibbles(())
 
-    def _traverse_extension(self, node, trie_key):
+    def _traverse_extension(self, node, sila_trie_key):
         current_key = extract_key(node)
 
         (
             common_prefix,
             current_key_remainder,
-            trie_key_remainder,
+            sila_trie_key_remainder,
         ) = consume_common_prefix(
             current_key,
-            trie_key,
+            sila_trie_key,
         )
 
         if len(current_key_remainder) == 0:
             # The full extension node's key was consumed
-            return node[1], trie_key_remainder
-        elif len(trie_key_remainder) == 0:
-            # The trie key was consumed before reaching the end of the
+            return node[1], sila_trie_key_remainder
+        elif len(sila_trie_key_remainder) == 0:
+            # The sila_trie key was consumed before reaching the end of the
             # extension node's key
             raise _PartialTraversal
         else:
-            # The trie key and extension node key branch away from each other, so there
+            # The sila_trie key and extension node key branch away from each other, so there
             # is no node at the specified key.
             return BLANK_NODE, ()
 
     def _raise_missing_node(self, exception, key):
         # Indicate more information about which key was requested, which node was
         # missing, etc
-        raise MissingTrieNode(
+        raise MissingSilaTrieNode(
             exception.args[0], self.root_hash, key, prefix=None
         ) from exception
 
@@ -341,34 +341,34 @@ class HexaryTrie:
         validate_is_bytes(key)
         validate_is_bytes(value)
 
-        trie_key = bytes_to_nibbles(key)
+        sila_trie_key = bytes_to_nibbles(key)
 
         try:
             root_node = self.get_node(self.root_hash)
 
             if value == b"":
-                new_node = self._delete(root_node, trie_key)
+                new_node = self._delete(root_node, sila_trie_key)
             else:
-                new_node = self._set(root_node, trie_key, value)
+                new_node = self._set(root_node, sila_trie_key, value)
         except KeyError as exc:
             self._raise_missing_node(exc, key)
 
         self._set_root_node(new_node)
 
-    def _set(self, node, trie_key, value):
+    def _set(self, node, sila_trie_key, value):
         node_type = get_node_type(node)
 
         self._prune_node(node)
 
         if node_type == NODE_TYPE_BLANK:
             return [
-                compute_leaf_key(trie_key),
+                compute_leaf_key(sila_trie_key),
                 value,
             ]
         elif node_type in {NODE_TYPE_LEAF, NODE_TYPE_EXTENSION}:
-            return self._set_kv_node(node, trie_key, value)
+            return self._set_kv_node(node, sila_trie_key, value)
         elif node_type == NODE_TYPE_BRANCH:
-            return self._set_branch_node(node, trie_key, value)
+            return self._set_branch_node(node, sila_trie_key, value)
         else:
             raise Exception("Invariant: This shouldn't ever happen")
 
@@ -381,18 +381,18 @@ class HexaryTrie:
     def delete(self, key):
         validate_is_bytes(key)
 
-        trie_key = bytes_to_nibbles(key)
+        sila_trie_key = bytes_to_nibbles(key)
 
         try:
             root_node = self.get_node(self.root_hash)
 
-            new_node = self._delete(root_node, trie_key)
+            new_node = self._delete(root_node, sila_trie_key)
         except KeyError as exc:
             self._raise_missing_node(exc, key)
 
         self._set_root_node(new_node)
 
-    def _delete(self, node, trie_key):
+    def _delete(self, node, sila_trie_key):
         node_type = get_node_type(node)
 
         self._prune_node(node)
@@ -401,34 +401,34 @@ class HexaryTrie:
             # ignore attempt to delete key from empty node
             return BLANK_NODE
         elif node_type in {NODE_TYPE_LEAF, NODE_TYPE_EXTENSION}:
-            return self._delete_kv_node(node, trie_key)
+            return self._delete_kv_node(node, sila_trie_key)
         elif node_type == NODE_TYPE_BRANCH:
-            return self._delete_branch_node(node, trie_key)
+            return self._delete_branch_node(node, sila_trie_key)
         else:
             raise Exception("Invariant: This shouldn't ever happen")
 
     @property
     def ref_count(self):
         if self._ref_count is None:
-            raise Exception("Trie does not track node usage unless pruning is enabled")
+            raise Exception("SilaTrie does not track node usage unless pruning is enabled")
         else:
             return self._ref_count
 
     #
-    # Trie Proofs
+    # SilaTrie Proofs
     #
-    @classmethod
+    @classmsilod
     def get_from_proof(cls, root_hash, key, proof):
-        trie = cls({})
+        sila_trie = cls({})
 
         for node in proof:
-            trie._set_raw_node(node)
+            sila_trie._set_raw_node(node)
 
-        with trie.at_root(root_hash) as proven_snapshot:
+        with sila_trie.at_root(root_hash) as proven_snapshot:
             try:
                 return proven_snapshot.get(key)
-            except MissingTrieNode as e:
-                raise BadTrieProof(
+            except MissingSilaTrieNode as e:
+                raise BadSilaTrieProof(
                     f"Missing proof node with hash {e.missing_node_hash}"
                 )
 
@@ -436,13 +436,13 @@ class HexaryTrie:
         validate_is_bytes(key)
 
         node = self.get_node(self.root_hash)
-        trie_key = bytes_to_nibbles(key)
+        sila_trie_key = bytes_to_nibbles(key)
 
-        return self._get_proof(node, trie_key)
+        return self._get_proof(node, sila_trie_key)
 
-    def _get_proof(self, node, trie_key, proven_len=0, last_proof=tuple()):
+    def _get_proof(self, node, sila_trie_key, proven_len=0, last_proof=tuple()):
         updated_proof = last_proof + (node,)
-        unproven_key = trie_key[proven_len:]
+        unproven_key = sila_trie_key[proven_len:]
 
         node_type = get_node_type(node)
         if node_type == NODE_TYPE_BLANK:
@@ -455,7 +455,7 @@ class HexaryTrie:
                 next_node = self.get_node(node[1])
                 new_proven_len = proven_len + len(current_key)
                 return self._get_proof(
-                    next_node, trie_key, new_proven_len, updated_proof
+                    next_node, sila_trie_key, new_proven_len, updated_proof
                 )
             else:
                 return updated_proof
@@ -464,7 +464,7 @@ class HexaryTrie:
                 return updated_proof
             next_node = self.get_node(node[unproven_key[0]])
             new_proven_len = proven_len + 1
-            return self._get_proof(next_node, trie_key, new_proven_len, updated_proof)
+            return self._get_proof(next_node, sila_trie_key, new_proven_len, updated_proof)
         else:
             raise Exception("Invariant: This shouldn't ever happen")
 
@@ -472,7 +472,7 @@ class HexaryTrie:
     # Convenience
     #
     @property
-    def root_node(self) -> HexaryTrieNode:
+    def root_node(self) -> HexarySilaTrieNode:
         try:
             raw_node = self.get_node(self.root_hash)
         except KeyError:
@@ -594,7 +594,7 @@ class HexaryTrie:
                     old_root_node = self.get_node(old_root_hash)
                 except KeyError:
                     # The old root node is missing from the database, but the only
-                    #   reason we were retrieving it is to potentially prune it away.
+                    #   reason we were resila_trieving it is to potentially prune it away.
                     # So just ignore the pruning if the old node is already missing
                     pass
                 else:
@@ -691,45 +691,45 @@ class HexaryTrie:
     #
     # Node Operations
     #
-    def _delete_branch_node(self, node, trie_key):
+    def _delete_branch_node(self, node, sila_trie_key):
         """
         Delete a key from inside or underneath a branch node
         """
-        if not trie_key:
+        if not sila_trie_key:
             node[-1] = BLANK_NODE
             return self._normalize_branch_node(node)
 
-        node_to_delete = self.get_node(node[trie_key[0]])
+        node_to_delete = self.get_node(node[sila_trie_key[0]])
 
-        sub_node = self._delete(node_to_delete, trie_key[1:])
+        sub_node = self._delete(node_to_delete, sila_trie_key[1:])
         encoded_sub_node = self._persist_node(sub_node)
 
-        if encoded_sub_node == node[trie_key[0]]:
+        if encoded_sub_node == node[sila_trie_key[0]]:
             # If no change, (value already empty), short-circuit and skip any other work
             return node
 
-        node[trie_key[0]] = encoded_sub_node
+        node[sila_trie_key[0]] = encoded_sub_node
         if encoded_sub_node == BLANK_NODE:
             return self._normalize_branch_node(node)
 
         return node
 
-    def _delete_kv_node(self, node, trie_key):
+    def _delete_kv_node(self, node, sila_trie_key):
         current_key = extract_key(node)
 
-        if not key_starts_with(trie_key, current_key):
+        if not key_starts_with(sila_trie_key, current_key):
             # key not present?....
             return node
 
         node_type = get_node_type(node)
 
         if node_type == NODE_TYPE_LEAF:
-            if trie_key == current_key:
+            if sila_trie_key == current_key:
                 return BLANK_NODE
             else:
                 return node
 
-        sub_node_key = trie_key[len(current_key) :]
+        sub_node_key = sila_trie_key[len(current_key) :]
         sub_node = self.get_node(node[1])
 
         new_sub_node = self._delete(sub_node, sub_node_key)
@@ -753,41 +753,41 @@ class HexaryTrie:
 
         raise Exception("Invariant, this code path should not be reachable")
 
-    def _set_branch_node(self, node, trie_key, value):
-        if trie_key:
-            sub_node = self.get_node(node[trie_key[0]])
+    def _set_branch_node(self, node, sila_trie_key, value):
+        if sila_trie_key:
+            sub_node = self.get_node(node[sila_trie_key[0]])
 
-            new_node = self._set(sub_node, trie_key[1:], value)
-            node[trie_key[0]] = self._persist_node(new_node)
+            new_node = self._set(sub_node, sila_trie_key[1:], value)
+            node[sila_trie_key[0]] = self._persist_node(new_node)
         else:
             node[-1] = value
         return node
 
-    def _set_kv_node(self, node, trie_key, value):
+    def _set_kv_node(self, node, sila_trie_key, value):
         current_key = extract_key(node)
         (
             common_prefix,
             current_key_remainder,
-            trie_key_remainder,
+            sila_trie_key_remainder,
         ) = consume_common_prefix(
             current_key,
-            trie_key,
+            sila_trie_key,
         )
         is_extension = is_extension_node(node)
 
-        if not current_key_remainder and not trie_key_remainder:
+        if not current_key_remainder and not sila_trie_key_remainder:
             if is_leaf_node(node):
                 return [node[0], value]
             else:
                 sub_node = self.get_node(node[1])
-                new_node = self._set(sub_node, trie_key_remainder, value)
+                new_node = self._set(sub_node, sila_trie_key_remainder, value)
         elif not current_key_remainder:
             if is_extension:
                 sub_node = self.get_node(node[1])
-                new_node = self._set(sub_node, trie_key_remainder, value)
+                new_node = self._set(sub_node, sila_trie_key_remainder, value)
             else:
-                subnode_position = trie_key_remainder[0]
-                subnode_key = compute_leaf_key(trie_key_remainder[1:])
+                subnode_position = sila_trie_key_remainder[0]
+                subnode_key = compute_leaf_key(sila_trie_key_remainder[1:])
                 sub_node = [subnode_key, value]
 
                 new_node = [BLANK_NODE] * 16 + [node[1]]
@@ -810,10 +810,10 @@ class HexaryTrie:
                     ]
                 )
 
-            if trie_key_remainder:
-                new_node[trie_key_remainder[0]] = self._persist_node(
+            if sila_trie_key_remainder:
+                new_node[sila_trie_key_remainder[0]] = self._persist_node(
                     [
-                        compute_leaf_key(trie_key_remainder[1:]),
+                        compute_leaf_key(sila_trie_key_remainder[1:]),
                         value,
                     ]
                 )
@@ -848,32 +848,32 @@ class HexaryTrie:
     def squash_changes(self):
         scratch_db = ScratchDB(self.db)
         with scratch_db.batch_commit(do_deletes=self.is_pruning):
-            Trie = type(self)
-            memory_trie = Trie(
+            SilaTrie = type(self)
+            memory_sila_trie = SilaTrie(
                 scratch_db, self.root_hash, prune=True, ref_count=self._ref_count
             )
-            yield memory_trie
+            yield memory_sila_trie
 
-        if self.root_hash != memory_trie.root_hash:
+        if self.root_hash != memory_sila_trie.root_hash:
             try:
-                raw_root_node = memory_trie.get_node(memory_trie.root_hash)
+                raw_root_node = memory_sila_trie.get_node(memory_sila_trie.root_hash)
             except KeyError:
                 # if the new root node is missing, then we shouldn't crash here
-                self.root_hash = memory_trie.root_hash
+                self.root_hash = memory_sila_trie.root_hash
             else:
                 self.root_hash = self._set_raw_node(raw_root_node)
 
     @contextlib.contextmanager
     def at_root(self, at_root_hash):
         if self.is_pruning:
-            raise ValidationError("Cannot use trie snapshot while pruning")
+            raise ValidationError("Cannot use sila_trie snapshot while pruning")
 
         snapshot = type(self)(self.db, at_root_hash, prune=False)
         yield snapshot
 
     def __repr__(self) -> str:
         return (
-            f"HexaryTrie({self.db!r}, root_hash={self.root_hash}, "
+            f"HexarySilaTrie({self.db!r}, root_hash={self.root_hash}, "
             f"prune={self.is_pruning})"
         )
 

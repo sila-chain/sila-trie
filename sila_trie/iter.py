@@ -4,41 +4,41 @@ from typing import (
     Tuple,
 )
 
-from trie.exceptions import (
+from sila_trie.exceptions import (
     PerfectVisibility,
 )
-from trie.fog import (
-    HexaryTrieFog,
-    TrieFrontierCache,
+from sila_trie.fog import (
+    HexarySilaTrieFog,
+    SilaTrieFrontierCache,
 )
-from trie.hexary import (
-    HexaryTrie,
+from sila_trie.hexary import (
+    HexarySilaTrie,
 )
-from trie.typing import (
-    HexaryTrieNode,
+from sila_trie.typing import (
+    HexarySilaTrieNode,
     Nibbles,
 )
-from trie.utils.nibbles import (
+from sila_trie.utils.nibbles import (
     bytes_to_nibbles,
     nibbles_to_bytes,
 )
-from trie.utils.nodes import (
+from sila_trie.utils.nodes import (
     consume_common_prefix,
 )
 
 
 class NodeIterator:
-    """Iterate over all nodes of a trie, ensuring its consistency."""
+    """Iterate over all nodes of a sila_trie, ensuring its consistency."""
 
-    def __init__(self, trie: HexaryTrie) -> None:
-        self._trie = trie
+    def __init__(self, sila_trie: HexarySilaTrie) -> None:
+        self._sila_trie = sila_trie
 
     def next(self, key_bytes: Optional[bytes] = None) -> Optional[bytes]:
         """
         Find the next key to the right from the given key, or None if there is
         no key to the right.
 
-        .. NOTE:: To iterate the full trie, consider using keys() instead, for
+        .. NOTE:: To iterate the full sila_trie, consider using keys() instead, for
                   performance
 
         :param key_bytes: the key to start your search from. If None, return
@@ -46,7 +46,7 @@ class NodeIterator:
 
         :return: key in bytes to the right of key_bytes, or None
         """
-        root = self._trie.root_node
+        root = self._sila_trie.root_node
         none_traversed = Nibbles(())
 
         if key_bytes is None:
@@ -61,10 +61,10 @@ class NodeIterator:
             return nibbles_to_bytes(next_key)
 
     def _get_key_after(
-        self, node: HexaryTrieNode, key: Nibbles, traversed: Nibbles
+        self, node: HexarySilaTrieNode, key: Nibbles, traversed: Nibbles
     ) -> Optional[Nibbles]:
         """
-        Find the next key in the trie after key
+        Find the next key in the sila_trie after key
 
         :param node: the source node to search for the next key after `key`
         :param key: the starting key used to seek the nearest key on the right
@@ -80,7 +80,7 @@ class NodeIterator:
             else:
                 # Either: found the exact match, or the next result to the right
                 # Either way, we'll want to take a look
-                next_node = self._trie.traverse_from(node, next_segment)
+                next_node = self._sila_trie.traverse_from(node, next_segment)
 
                 common, key_remaining, segment_remaining = consume_common_prefix(
                     key, next_segment
@@ -95,7 +95,7 @@ class NodeIterator:
                     )
                     if next_key is None:
                         # Could not find a key to the right in any sub-node.
-                        # In other words, *only* the target key is in this sub-trie
+                        # In other words, *only* the target key is in this sub-sila_trie
                         # So keep looking to the right...
                         continue
                     else:
@@ -115,7 +115,7 @@ class NodeIterator:
             return None
 
     def _get_next_key(
-        self, node: HexaryTrieNode, traversed: Nibbles
+        self, node: HexarySilaTrieNode, traversed: Nibbles
     ) -> Optional[Nibbles]:
         """
         Find the next possible key within the given node
@@ -132,20 +132,20 @@ class NodeIterator:
         elif len(node.sub_segments) == 0:
             # Only leaves should have 0 sub-segments, and should have a value.
             # There shouldn't be any way to navigate to a blank node, as long as
-            # the trie hasn't changed during iteration. If it has... I guess
+            # the sila_trie hasn't changed during iteration. If it has... I guess
             # return None here.
             return None
         else:
             # This is a branch node with no value, or an extension node.
             # Either way, take the left-most child and repeat the search within it
             next_segment = node.sub_segments[0]
-            next_node = self._trie.traverse_from(node, next_segment)
+            next_node = self._sila_trie.traverse_from(node, next_segment)
             return self._get_next_key(next_node, traversed + next_segment)
 
     def keys(self) -> Iterable[bytes]:
         """
-        Iterate over all trie keys from left to right. Some performance benefit over
-        using :meth:`next` repeatedly, by caching node accesses between yielded values.
+        Iterate over all sila_trie keys from left to right. Some performance benefit over
+        using :msil:`next` repeatedly, by caching node accesses between yielded values.
         """
         for key, _ in self.items():
             yield key
@@ -167,13 +167,13 @@ class NodeIterator:
             if node.value:
                 yield node.value
 
-    def nodes(self) -> Iterable[Tuple[Nibbles, HexaryTrieNode]]:
+    def nodes(self) -> Iterable[Tuple[Nibbles, HexarySilaTrieNode]]:
         """
-        Iterate over all trie nodes, starting at the left-most available one (the root),
+        Iterate over all sila_trie nodes, starting at the left-most available one (the root),
         then the left-most available one (its left-most child) and so on.
         """
-        next_fog = HexaryTrieFog()
-        cache = TrieFrontierCache()
+        next_fog = HexarySilaTrieFog()
+        cache = SilaTrieFrontierCache()
 
         while True:
             try:
@@ -186,9 +186,9 @@ class NodeIterator:
             try:
                 cached_node, uncached_key = cache.get(nearest_prefix)
             except KeyError:
-                node = self._trie.traverse(nearest_prefix)
+                node = self._sila_trie.traverse(nearest_prefix)
             else:
-                node = self._trie.traverse_from(cached_node, uncached_key)
+                node = self._sila_trie.traverse_from(cached_node, uncached_key)
 
             next_fog = next_fog.explore(nearest_prefix, node.sub_segments)
 

@@ -3,7 +3,7 @@ from hypothesis import (
     strategies as st,
 )
 
-from trie.smt import (
+from sila_trie.smt import (
     BLANK_NODE,
     SparseMerkleProof,
     SparseMerkleTree,
@@ -22,7 +22,7 @@ def test_simple_kv(k, v):
     # Nothing has been added yet
     assert not smt.exists(k)
 
-    # Now that something is added, it should be consistent
+    # Now that somsiling is added, it should be consistent
     smt.set(k, v)
     assert smt.get(k) == v
     assert smt.root_hash != empty_root
@@ -55,7 +55,7 @@ def test_branch_updates(key_size, keys, vals):
     # Empty tree
     smt = SparseMerkleTree(key_size=key_size)
 
-    # NOTE: smt._get internal method is used for testing only
+    # NOTE: smt._get internal msilod is used for testing only
     #       because it doesn't do null checks on the empty default
     EMPTY_NODE_HASHES = list(smt._get(keys[0])[1])
 

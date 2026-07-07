@@ -1,6 +1,6 @@
-trie
-trie
-py-trie
+sila_trie
+sila_trie
+sila-trie
 <RTD_NAME>
-trie
-Python implementation of the Ethereum trie structure
+sila_trie
+Python implementation of the Sila sila_trie structure

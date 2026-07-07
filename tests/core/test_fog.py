@@ -1,6 +1,6 @@
 import pytest
 
-from eth_utils import (
+from sil_utils import (
     ValidationError,
 )
 from hypothesis import (
@@ -8,17 +8,17 @@ from hypothesis import (
     strategies as st,
 )
 
-from trie.exceptions import (
+from sila_trie.exceptions import (
     FullDirectionalVisibility,
     PerfectVisibility,
 )
-from trie.fog import (
-    HexaryTrieFog,
+from sila_trie.fog import (
+    HexarySilaTrieFog,
 )
 
 
-def test_trie_fog_completion():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_completion():
+    fog = HexarySilaTrieFog()
 
     # fog should start with *nothing* verified
     assert not fog.is_complete
@@ -32,8 +32,8 @@ def test_trie_fog_completion():
     assert not fog.is_complete
 
 
-def test_trie_fog_expand_before_complete():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_expand_before_complete():
+    fog = HexarySilaTrieFog()
 
     empty_prefix = ()
     branched = fog.explore(empty_prefix, ((1,), (5,)))
@@ -47,8 +47,8 @@ def test_trie_fog_expand_before_complete():
     assert completed.is_complete
 
 
-def test_trie_fog_expand_before_mark_all_complete():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_expand_before_mark_all_complete():
+    fog = HexarySilaTrieFog()
 
     empty_prefix = ()
     branched = fog.explore(empty_prefix, ((1,), (5,)))
@@ -59,8 +59,8 @@ def test_trie_fog_expand_before_mark_all_complete():
     assert completed.is_complete
 
 
-def test_trie_fog_composition_equality():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_composition_equality():
+    fog = HexarySilaTrieFog()
 
     empty_prefix = ()
     single_exploration = fog.explore(empty_prefix, ((9, 9, 9),))
@@ -71,8 +71,8 @@ def test_trie_fog_composition_equality():
     assert single_exploration == full_explore
 
 
-def test_trie_fog_immutability():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_immutability():
+    fog = HexarySilaTrieFog()
 
     fog1 = fog.explore((), ((1,), (2,)))
 
@@ -94,18 +94,18 @@ def test_trie_fog_immutability():
         [(1, 2), (1, 2)],
     ),
 )
-def test_trie_fog_explore_invalid(sub_segments):
+def test_sila_trie_fog_explore_invalid(sub_segments):
     """
     Cannot explore with a sub_segment that is a child of another sub_segment,
     or a duplicate
     """
-    fog = HexaryTrieFog()
+    fog = HexarySilaTrieFog()
     with pytest.raises(ValidationError):
         fog.explore((), sub_segments)
 
 
-def test_trie_fog_nearest_unknown():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_nearest_unknown():
+    fog = HexarySilaTrieFog()
 
     empty_prefix = ()
     assert fog.nearest_unknown((1, 2, 3)) == empty_prefix
@@ -139,8 +139,8 @@ def test_trie_fog_nearest_unknown():
     assert branched.nearest_unknown((6, 1, 1)) == (5, 5)
 
 
-def test_trie_fog_nearest_unknown_fully_explored():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_nearest_unknown_fully_explored():
+    fog = HexarySilaTrieFog()
     empty_prefix = ()
     fully_explored = fog.explore(empty_prefix, ())
 
@@ -151,8 +151,8 @@ def test_trie_fog_nearest_unknown_fully_explored():
         fully_explored.nearest_unknown((0,))
 
 
-def test_trie_fog_nearest_right():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_nearest_right():
+    fog = HexarySilaTrieFog()
 
     empty_prefix = ()
     assert fog.nearest_right((1, 2, 3)) == empty_prefix
@@ -192,8 +192,8 @@ def test_trie_fog_nearest_right():
         assert branched.nearest_right((6, 0, 0))
 
 
-def test_trie_fog_nearest_right_empty():
-    fog = HexaryTrieFog()
+def test_sila_trie_fog_nearest_right_empty():
+    fog = HexarySilaTrieFog()
     empty_prefix = ()
     fully_explored = fog.explore(empty_prefix, ())
 
@@ -234,30 +234,30 @@ def test_trie_fog_nearest_right_empty():
         ),
     ),
 )
-def test_trie_fog_serialize(expand_points):
+def test_sila_trie_fog_serialize(expand_points):
     """
-    Build a bunch of random trie fogs, serialize them to a bytes representation,
+    Build a bunch of random sila_trie fogs, serialize them to a bytes representation,
     then deserialize them back.
 
     Validate that all deserialized tries are equal to their starting tries and
     respond to nearest_unknown the same as the original.
     """
-    starting_fog = HexaryTrieFog()
+    starting_fog = HexarySilaTrieFog()
     for next_index, children in expand_points:
         try:
             next_unknown = starting_fog.nearest_unknown(next_index)
         except PerfectVisibility:
-            # Have already completely explored the trie
+            # Have already completely explored the sila_trie
             break
 
         starting_fog = starting_fog.explore(next_unknown, children)
 
     if expand_points:
-        assert starting_fog != HexaryTrieFog()
+        assert starting_fog != HexarySilaTrieFog()
     else:
-        assert starting_fog == HexaryTrieFog()
+        assert starting_fog == HexarySilaTrieFog()
 
-    resumed_fog = HexaryTrieFog.deserialize(starting_fog.serialize())
+    resumed_fog = HexarySilaTrieFog.deserialize(starting_fog.serialize())
     assert resumed_fog == starting_fog
 
     if starting_fog.is_complete:

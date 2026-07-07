@@ -1,14 +1,14 @@
-from eth_utils import (
+from sil_utils import (
     apply_to_return_value,
 )
-from eth_utils.toolz import (
+from sil_utils.toolz import (
     partition_all,
 )
 from typing import (
     Iterator,
 )
 
-from trie.constants import (
+from sila_trie.constants import (
     EXP,
     PREFIX_00,
     PREFIX_100000,

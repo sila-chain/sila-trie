@@ -80,8 +80,8 @@ ifndef bump
 endif
 
 check-git:
-	# require that upstream is configured for ethereum/py-trie
-	@if ! git remote -v | grep "upstream[[:space:]]git@github.com:ethereum/py-trie.git (push)\|upstream[[:space:]]https://github.com/ethereum/py-trie (push)"; then \
-		echo "Error: You must have a remote named 'upstream' that points to 'py-trie'"; \
+	# require that upstream is configured for sila/sila-trie
+	@if ! git remote -v | grep "upstream[[:space:]]git@github.com:sila/sila-trie.git (push)\|upstream[[:space:]]https://github.com/sila-chain/sila-trie (push)"; then \
+		echo "Error: You must have a remote named 'upstream' that points to 'sila-trie'"; \
 		exit 1; \
 	fi

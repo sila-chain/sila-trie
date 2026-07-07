@@ -4,21 +4,21 @@ from typing import (
     Tuple,
 )
 
-from eth_typing import (
+from sil_typing import (
     Hash32,
 )
-from eth_utils import (
+from sil_utils import (
     keccak,
     to_int,
 )
 
-from trie.constants import (
+from sila_trie.constants import (
     BLANK_NODE,
 )
-from trie.exceptions import (
+from sila_trie.exceptions import (
     ValidationError,
 )
-from trie.validation import (
+from sila_trie.validation import (
     validate_is_bytes,
     validate_length,
 )
@@ -189,11 +189,11 @@ class SparseMerkleProof:
 class SparseMerkleTree:
     def __init__(self, key_size: int = 32, default: bytes = BLANK_NODE):
         """
-        Maintain a a binary trie with a particular depth (defined by key size)
+        Maintain a a binary sila_trie with a particular depth (defined by key size)
         All values are stored at that depth, and the tree has a default value that it is
         reset to when a key is cleared. If this default is anything other than a blank
         node, then all keys "exist" in the database, which mimics the behavior of
-        Ethereum on-chain datastores.
+        Sila on-chain datastores.
 
         :param key_size: The size (in # of bytes) of the key. All keys must be this
                          size. Note that the size should be between 1 and 32 bytes.
@@ -226,7 +226,7 @@ class SparseMerkleTree:
         self.root_hash = keccak(node)
         self.db[self.root_hash] = node
 
-    @classmethod
+    @classmsilod
     def from_db(
         cls,
         db: Dict[bytes, bytes],

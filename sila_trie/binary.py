@@ -9,10 +9,10 @@ from typing import (
     Union,
 )
 
-from eth_hash.auto import (
+from sil_hash.auto import (
     keccak,
 )
-from trie.constants import (
+from sila_trie.constants import (
     BLANK_HASH,
     BRANCH_TYPE,
     BYTE_0,
@@ -20,26 +20,26 @@ from trie.constants import (
     KV_TYPE,
     LEAF_TYPE,
 )
-from trie.exceptions import (
+from sila_trie.exceptions import (
     NodeOverrideError,
 )
-from trie.utils.binaries import (
+from sila_trie.utils.binaries import (
     encode_to_bin,
 )
-from trie.utils.nodes import (
+from sila_trie.utils.nodes import (
     encode_branch_node,
     encode_kv_node,
     encode_leaf_node,
     get_common_prefix_length,
     parse_node,
 )
-from trie.validation import (
+from sila_trie.validation import (
     validate_is_bin_node,
     validate_is_bytes,
 )
 
 
-class BinaryTrie:
+class BinarySilaTrie:
     def __init__(self, db: Dict[bytes, bytes], root_hash: bytes = BLANK_HASH) -> None:
         self.db = db
         validate_is_bytes(root_hash)
@@ -59,7 +59,7 @@ class BinaryTrie:
         """
         Note: keypath should be in binary array format, i.e., encoded by encode_to_bin()
         """
-        # Empty trie
+        # Empty sila_trie
         if node_hash == BLANK_HASH:
             return None
         nodetype, left_child, right_child = parse_node(self.db[node_hash])
@@ -101,15 +101,15 @@ class BinaryTrie:
              node_hash: bytes,
              keypath: bytes,
              value: bytes,
-             if_delete_subtrie: bool = False) -> bytes:
+             if_delete_subsila_trie: bool = False) -> bytes:
         """
-        If if_delete_subtrie is set to True, what it will do is that it take in a
-        keypath and traverse til the end of keypath, then delete the whole subtrie
+        If if_delete_subsila_trie is set to True, what it will do is that it take in a
+        keypath and traverse til the end of keypath, then delete the whole subsila_trie
         of that node.
 
         Note: keypath should be in binary array format, i.e., encoded by encode_to_bin()
         """
-        # Empty trie
+        # Empty sila_trie
         if node_hash == BLANK_HASH:
             if value:
                 return self._hash_and_save(
@@ -128,14 +128,14 @@ class BinaryTrie:
                     "Fail to set the value because the prefix of it's key"
                     " is the same as existing key"
                 )
-            if if_delete_subtrie:
+            if if_delete_subsila_trie:
                 return BLANK_HASH
             return self._hash_and_save(encode_leaf_node(value)) if value else BLANK_HASH
         # node is a key-value node
         elif nodetype == KV_TYPE:
             # Keypath too short
             if not keypath:
-                if if_delete_subtrie:
+                if if_delete_subsila_trie:
                     return BLANK_HASH
                 else:
                     raise NodeOverrideError(
@@ -149,13 +149,13 @@ class BinaryTrie:
                 left_child,
                 right_child,
                 value,
-                if_delete_subtrie,
+                if_delete_subsila_trie,
             )
         # node is a branch node
         elif nodetype == BRANCH_TYPE:
             # Keypath too short
             if not keypath:
-                if if_delete_subtrie:
+                if if_delete_subsila_trie:
                     return BLANK_HASH
                 else:
                     raise NodeOverrideError(
@@ -163,7 +163,7 @@ class BinaryTrie:
                         " is the prefix of other existing key"
                     )
             return self._set_branch_node(
-                keypath, nodetype, left_child, right_child, value, if_delete_subtrie
+                keypath, nodetype, left_child, right_child, value, if_delete_subsila_trie
             )
         raise Exception("Invariant: This shouldn't ever happen")
 
@@ -175,10 +175,10 @@ class BinaryTrie:
         left_child: bytes,
         right_child: bytes,
         value: bytes,
-        if_delete_subtrie: bool = False,
+        if_delete_subsila_trie: bool = False,
     ) -> bytes:
         # Keypath prefixes match
-        if if_delete_subtrie:
+        if if_delete_subsila_trie:
             if len(keypath) < len(left_child) and keypath == left_child[: len(keypath)]:
                 return BLANK_HASH
         if keypath[: len(left_child)] == left_child:
@@ -187,7 +187,7 @@ class BinaryTrie:
                 right_child,
                 keypath[len(left_child) :],
                 value,
-                if_delete_subtrie,
+                if_delete_subsila_trie,
             )
             # If child is empty
             if subnode_hash == BLANK_HASH:
@@ -195,7 +195,7 @@ class BinaryTrie:
             subnodetype, sub_left_child, sub_right_child = parse_node(
                 self.db[subnode_hash]
             )
-            # If the child is a key-value node, compress together the keypaths
+            # If the child is a key-value node, compress togsiler the keypaths
             # into one node
             if subnodetype == KV_TYPE:
                 return self._hash_and_save(
@@ -218,8 +218,8 @@ class BinaryTrie:
                 left_child, keypath[: len(left_child)]
             )
             # New key-value pair can not contain empty value
-            # Or one can not delete non-exist subtrie
-            if not value or if_delete_subtrie:
+            # Or one can not delete non-exist subsila_trie
+            if not value or if_delete_subsila_trie:
                 return node_hash
             # valnode: the child node that has the new value we are adding
             # Case 1: keypath prefixes almost match,
@@ -276,17 +276,17 @@ class BinaryTrie:
         left_child: bytes,
         right_child: bytes,
         value: bytes,
-        if_delete_subtrie: bool = False,
+        if_delete_subsila_trie: bool = False,
     ) -> bytes:
         # Which child node to update? Depends on first bit in keypath
         if keypath[:1] == BYTE_0:
             new_left_child = self._set(
-                left_child, keypath[1:], value, if_delete_subtrie
+                left_child, keypath[1:], value, if_delete_subsila_trie
             )
             new_right_child = right_child
         else:
             new_right_child = self._set(
-                right_child, keypath[1:], value, if_delete_subtrie
+                right_child, keypath[1:], value, if_delete_subsila_trie
             )
             new_left_child = left_child
         # Compress branch node into kv node
@@ -330,13 +330,13 @@ class BinaryTrie:
 
         self.root_hash = self._set(self.root_hash, encode_to_bin(key), b"")
 
-    def delete_subtrie(self, key: bytes) -> None:
+    def delete_subsila_trie(self, key: bytes) -> None:
         """
-        Given a key prefix, delete the whole subtrie that starts with the key prefix.
+        Given a key prefix, delete the whole subsila_trie that starts with the key prefix.
 
         Key will be encoded into binary array format first.
 
-        It will call `_set` with `if_delete_subtrie` set to True.
+        It will call `_set` with `if_delete_subsila_trie` set to True.
         """
         validate_is_bytes(key)
 
@@ -344,7 +344,7 @@ class BinaryTrie:
             self.root_hash,
             encode_to_bin(key),
             value=b"",
-            if_delete_subtrie=True,
+            if_delete_subsila_trie=True,
         )
 
     #

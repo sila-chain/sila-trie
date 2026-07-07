@@ -3,7 +3,7 @@ from hypothesis import (
     strategies as st,
 )
 
-from trie.utils.binaries import (
+from sila_trie.utils.binaries import (
     decode_from_bin,
     decode_to_bin_keypath,
     encode_from_bin_keypath,

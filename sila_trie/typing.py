@@ -11,11 +11,11 @@ from typing import (
     Union,
 )
 
-from eth_utils import (
+from sil_utils import (
     is_list_like,
 )
 
-from trie.constants import (
+from sila_trie.constants import (
     NODE_TYPE_BLANK,
     NODE_TYPE_BRANCH,
     NODE_TYPE_EXTENSION,
@@ -102,9 +102,9 @@ class NodeType(enum.IntEnum):
     BRANCH = NODE_TYPE_BRANCH
 
 
-class HexaryTrieNode(NamedTuple):
+class HexarySilaTrieNode(NamedTuple):
     """
-    Public API for a node of a trie, it is pre-processed a bit for simplicity.
+    Public API for a node of a sila_trie, it is pre-processed a bit for simplicity.
     """
 
     sub_segments: Tuple[Nibbles, ...]
@@ -113,7 +113,7 @@ class HexaryTrieNode(NamedTuple):
     All sub segments *not* listed can be considered to not exist.
     Sub segments are sorted.
 
-    Each sub segment does not include the trie node prefix. For example:
+    Each sub segment does not include the sila_trie node prefix. For example:
         - Branch nodes have length-1 tuples as sub_segments.
         - Leaf nodes have no sub_segments
         - Extension nodes have one sub_segment
@@ -122,7 +122,7 @@ class HexaryTrieNode(NamedTuple):
     value: bytes
     """
     This is the value associated with the key which navigates to this node in
-    the trie. If empty, will be set to b''.
+    the sila_trie. If empty, will be set to b''.
     """
 
     suffix: Nibbles
@@ -134,14 +134,14 @@ class HexaryTrieNode(NamedTuple):
 
     raw: RawHexaryNode
     """
-    The node body, which is useful for calls to HexaryTrie.traverse_from(...),
+    The node body, which is useful for calls to HexarySilaTrie.traverse_from(...),
     for faster access of sub-nodes.
     """
 
     node_type: NodeType
     """
     The node type (leaf, branch, extension, blank). Useful for understanding the
-    structure of the trie, but should not be checked often in normal usage.
+    structure of the sila_trie, but should not be checked often in normal usage.
     """
 
 

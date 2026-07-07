@@ -2,19 +2,19 @@ from typing import (
     Optional,
 )
 
-from eth_typing import (
+from sil_typing import (
     Hash32,
 )
-from hexbytes import (
+from sila_hexbytes import (
     HexBytes,
 )
 
-from trie.constants import (
+from sila_trie.constants import (
     NODE_TYPE_EXTENSION,
     NODE_TYPE_LEAF,
 )
-from trie.typing import (
-    HexaryTrieNode,
+from sila_trie.typing import (
+    HexarySilaTrieNode,
     Nibbles,
     NibblesInput,
     NodeType,
@@ -33,7 +33,7 @@ class ValidationError(Exception):
     pass
 
 
-class BadTrieProof(Exception):
+class BadSilaTrieProof(Exception):
     pass
 
 
@@ -49,13 +49,13 @@ class SyncRequestAlreadyProcessed(Exception):
     pass
 
 
-class MissingTrieNode(Exception):
+class MissingSilaTrieNode(Exception):
     """
-    Raised when a node of the trie is not available in the database,
+    Raised when a node of the sila_trie is not available in the database,
     in the current state root.
 
     This may happen when trying to read out the value of a key, or when simply
-    traversing the trie.
+    traversing the sila_trie.
     """
 
     def __init__(
@@ -90,13 +90,13 @@ class MissingTrieNode(Exception):
 
     def __repr__(self) -> str:
         return (
-            f"MissingTrieNode({self.missing_node_hash!r}, {self.root_hash!r}, "
+            f"MissingSilaTrieNode({self.missing_node_hash!r}, {self.root_hash!r}, "
             f"{self.requested_key!r}, prefix={self.prefix!r})"
         )
 
     def __str__(self) -> str:
         return (
-            f"Trie database is missing hash {self.missing_node_hash!r} needed to look "
+            f"SilaTrie database is missing hash {self.missing_node_hash!r} needed to look "
             f"up node at prefix {self.prefix}, when searching for key "
             f"{self.requested_key!r} at root hash {self.root_hash!r}"
         )
@@ -125,12 +125,12 @@ class MissingTrieNode(Exception):
 
 class MissingTraversalNode(Exception):
     """
-    Raised when a node of the trie is not available in the database,
-    during HexaryTrie.traverse() or .traverse_from().
+    Raised when a node of the sila_trie is not available in the database,
+    during HexarySilaTrie.traverse() or .traverse_from().
 
-    This is triggered in the same situation as MissingTrieNode, but with less
-    information available, because traversal can start from the middle of a trie.
-        - traverse_from() ignore's the trie's root, so the root hash is unknown
+    This is triggered in the same situation as MissingSilaTrieNode, but with less
+    information available, because traversal can start from the middle of a sila_trie.
+        - traverse_from() ignore's the sila_trie's root, so the root hash is unknown
         - the requested_key and prefix are unavailable because only the suffix of
           the key is known
     """
@@ -153,7 +153,7 @@ class MissingTraversalNode(Exception):
 
     def __str__(self) -> str:
         return (
-            f"Trie database is missing hash {self.missing_node_hash!r}, found when "
+            f"SilaTrie database is missing hash {self.missing_node_hash!r}, found when "
             f"traversing down {self.nibbles_traversed}."
         )
 
@@ -178,7 +178,7 @@ class TraversedPartialPath(Exception):
     def __init__(
         self,
         nibbles_traversed: NibblesInput,
-        node: HexaryTrieNode,
+        node: HexarySilaTrieNode,
         untraversed_tail: NibblesInput,
         *args,
     ) -> None:
@@ -210,7 +210,7 @@ class TraversedPartialPath(Exception):
         return self.args[0]
 
     @property
-    def node(self) -> HexaryTrieNode:
+    def node(self) -> HexarySilaTrieNode:
         """
         The node which could not be traversed into. This is any leaf, or an extension
         node where traversal went part-way into the path. It must not be a branch node.
@@ -225,19 +225,19 @@ class TraversedPartialPath(Exception):
         return self.args[2]
 
     @property
-    def simulated_node(self) -> HexaryTrieNode:
+    def simulated_node(self) -> HexarySilaTrieNode:
         """
-        For the purposes of walking a trie, we might only be interested in the
+        For the purposes of walking a sila_trie, we might only be interested in the
         sub_segments, suffix, etc, of the node -- but assuming we actually had a node
         immediately at the requested prefix. This returns a node simulated as if that
         were true.
 
-        See the trie walk tests for an example of how this is used.
+        See the sila_trie walk tests for an example of how this is used.
         """
         return self._simulated_node
 
-    def _make_simulated_node(self) -> HexaryTrieNode:
-        from trie.utils.nodes import (
+    def _make_simulated_node(self) -> HexarySilaTrieNode:
+        from sila_trie.utils.nodes import (
             compute_extension_key,
             compute_leaf_key,
             key_starts_with,
@@ -262,7 +262,7 @@ class TraversedPartialPath(Exception):
             else:
                 trimmed_suffix = Nibbles(actual_node.suffix[len(key_tail) :])
 
-            return HexaryTrieNode(
+            return HexarySilaTrieNode(
                 (),
                 actual_node.value,
                 trimmed_suffix,
@@ -283,7 +283,7 @@ class TraversedPartialPath(Exception):
             else:
                 trimmed_extension = Nibbles(extension[len(key_tail) :])
 
-            return HexaryTrieNode(
+            return HexarySilaTrieNode(
                 (trimmed_extension,),
                 actual_node.value,
                 actual_node.suffix,
@@ -298,17 +298,17 @@ class TraversedPartialPath(Exception):
 
 class PerfectVisibility(Exception):
     """
-    Raised when calling :class:`trie.fog.HexaryTrieFog` methods that look for unknown
-    prefixes, like :meth:`~trie.fog.HexaryTrieFog.nearest_unknown`, and there are no
-    unknown parts of the trie. (in other words the fog reports
-    :meth:`~trie.fog.HexaryTrieFog.is_complete` as True.
+    Raised when calling :class:`sila_trie.fog.HexarySilaTrieFog` msilods that look for unknown
+    prefixes, like :msil:`~sila_trie.fog.HexarySilaTrieFog.nearest_unknown`, and there are no
+    unknown parts of the sila_trie. (in other words the fog reports
+    :msil:`~sila_trie.fog.HexarySilaTrieFog.is_complete` as True.
     """
 
 
 class FullDirectionalVisibility(Exception):
     """
-    Raised when calling :meth:`trie.fog.HexaryTrieFog.nearest_right`, and there are no
-    unknown prefixes *in that direction* of the trie. (The fog may not report
-    :meth:`~trie.fog.HexaryTrieFog.is_complete` as True, because more may be
+    Raised when calling :msil:`sila_trie.fog.HexarySilaTrieFog.nearest_right`, and there are no
+    unknown prefixes *in that direction* of the sila_trie. (The fog may not report
+    :msil:`~sila_trie.fog.HexarySilaTrieFog.is_complete` as True, because more may be
     available to the left).
     """
