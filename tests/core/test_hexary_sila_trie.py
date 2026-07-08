@@ -74,10 +74,10 @@ def recursive_find_files(base_dir, pattern):
                 yield os.path.join(dirpath, filename)
 
 
-BASE_FIXTURE_PATH = os.path.join(ROOT_PROJECT_DIR, "fixtures", "SilaSilaTrieTests")
+BASE_FIXTURE_PATH = os.path.join(ROOT_PROJECT_DIR, "fixtures", "TrieTests")
 
 
-FIXTURES_PATHS = tuple(recursive_find_files(BASE_FIXTURE_PATH, "sila_trietest.json"))
+FIXTURES_PATHS = tuple(recursive_find_files(BASE_FIXTURE_PATH, "trietest.json"))
 
 
 def test_fixtures_exist():

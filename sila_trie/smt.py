@@ -226,7 +226,7 @@ class SparseMerkleTree:
         self.root_hash = keccak(node)
         self.db[self.root_hash] = node
 
-    @classmsilod
+    @classmethod
     def from_db(
         cls,
         db: Dict[bytes, bytes],

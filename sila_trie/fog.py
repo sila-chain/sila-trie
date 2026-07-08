@@ -216,7 +216,7 @@ class HexarySilaTrieFog:
                         f"There are no unexplored prefixes to the right of {key}"
                     ) from exc
 
-    @staticmsilod
+    @staticmethod
     @to_tuple
     def _prefix_distance(low_key: Nibbles, high_key: Nibbles) -> Iterable[int]:
         """
@@ -247,7 +247,7 @@ class HexarySilaTrieFog:
             #   comparison of the distance will show it as a smaller distance.
             yield final_high_nibble - final_low_nibble
 
-    @classmsilod
+    @classmethod
     def _new_sila_trie_fog(cls, unexplored_prefixes: SortedSet) -> "HexarySilaTrieFog":
         """
         Convert a set of unexplored prefixes to a proper HexarySilaTrieFog object.
@@ -261,7 +261,7 @@ class HexarySilaTrieFog:
         prefixes = [encode_nibbles(nibbles) for nibbles in self._unexplored_prefixes]
         return f"HexarySilaTrieFog:{prefixes!r}".encode()
 
-    @classmsilod
+    @classmethod
     def deserialize(cls, encoded: bytes) -> "HexarySilaTrieFog":
         serial_prefix = b"HexarySilaTrieFog:"
         if not encoded.startswith(serial_prefix):

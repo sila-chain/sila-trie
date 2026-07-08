@@ -8,7 +8,7 @@ extras_require = {
     "dev": [
         "build>=0.9.0",
         "bump_my_version>=0.19.0",
-        "sil-hash>=0.1.0,<1.0.0",
+        "sil-hash @ git+https://github.com/sila-chain/sil-hash.git@v0.8.0-sila.1",
         "ipython",
         "pre-commit>=3.4.0",
         "tox>=4.0.0",
@@ -45,10 +45,10 @@ setup(
     url="https://github.com/sila-chain/sila-trie",
     include_package_data=True,
     install_requires=[
-        "sil-hash>=0.1.0",
-        "sil-typing>=2.0.0,<3",
-        "sil-utils>=2.0.0",
-        "sila-sila_hexbytes @ git+https://github.com/sila-chain/sila-sila_hexbytes.git@v2.0.0-beta.1-sila.1",
+        "sil-hash @ git+https://github.com/sila-chain/sil-hash.git@v0.8.0-sila.1",
+        "sil-typing @ git+https://github.com/sila-chain/sil-typing.git@v6.0.0-sila.1",
+        "sil-utils @ git+https://github.com/sila-chain/sil-utils.git@v6.0.0-sila.2",
+        "sila-hexbytes @ git+https://github.com/sila-chain/sila-hexbytes.git@v2.0.0b1+sila.1",
         "rlp>=3",
         "sortedcontainers>=2.1.0",
     ],

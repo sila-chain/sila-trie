@@ -6,7 +6,7 @@ from sil_typing import (
     Hash32,
 )
 from sila_hexbytes import (
-    HexBytes,
+    SilaHexBytes,
 )
 
 from sila_trie.constants import (
@@ -81,9 +81,9 @@ class MissingSilaTrieNode(Exception):
             prefix_nibbles = None
 
         super().__init__(
-            HexBytes(missing_node_hash),
-            HexBytes(root_hash),
-            HexBytes(requested_key),
+            SilaHexBytes(missing_node_hash),
+            SilaHexBytes(root_hash),
+            SilaHexBytes(requested_key),
             prefix_nibbles,
             *args,
         )
@@ -102,15 +102,15 @@ class MissingSilaTrieNode(Exception):
         )
 
     @property
-    def missing_node_hash(self) -> HexBytes:
+    def missing_node_hash(self) -> SilaHexBytes:
         return self.args[0]
 
     @property
-    def root_hash(self) -> HexBytes:
+    def root_hash(self) -> SilaHexBytes:
         return self.args[1]
 
     @property
-    def requested_key(self) -> HexBytes:
+    def requested_key(self) -> SilaHexBytes:
         return self.args[2]
 
     @property
@@ -143,7 +143,7 @@ class MissingTraversalNode(Exception):
                 "Missing node hash must be bytes, was: %r" % missing_node_hash
             )
 
-        super().__init__(HexBytes(missing_node_hash), Nibbles(nibbles_traversed), *args)
+        super().__init__(SilaHexBytes(missing_node_hash), Nibbles(nibbles_traversed), *args)
 
     def __repr__(self) -> str:
         return (
@@ -158,7 +158,7 @@ class MissingTraversalNode(Exception):
         )
 
     @property
-    def missing_node_hash(self) -> HexBytes:
+    def missing_node_hash(self) -> SilaHexBytes:
         return self.args[0]
 
     @property

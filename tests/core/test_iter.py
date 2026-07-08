@@ -33,7 +33,7 @@ from sila_trie.utils.nodes import (
 TESTS_DIR = os.path.dirname(os.path.dirname(__file__))
 ROOT_PROJECT_DIR = os.path.dirname(TESTS_DIR)
 NEXT_PREV_FIXTURE_PATH = os.path.join(
-    ROOT_PROJECT_DIR, "fixtures", "SilaSilaTrieTests", "sila_trietestnextprev.json"
+    ROOT_PROJECT_DIR, "fixtures", "TrieTests", "trietestnextprev.json"
 )
 RAW_NEXT_PREV_FIXTURES = [
     (os.path.basename(NEXT_PREV_FIXTURE_PATH), json.load(open(NEXT_PREV_FIXTURE_PATH)))

@@ -417,7 +417,7 @@ class HexarySilaTrie:
     #
     # SilaTrie Proofs
     #
-    @classmsilod
+    @classmethod
     def get_from_proof(cls, root_hash, key, proof):
         sila_trie = cls({})
 

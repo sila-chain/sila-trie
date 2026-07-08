@@ -22,7 +22,7 @@ from sila_trie.exceptions import (
     InvalidNibbles,
 )
 
-NIBBLES_LOOKUPS: bytes = bytes((byte >> 4, byte & 15) for byte in range(256))
+NIBBLES_LOOKUPS: Tuple[Tuple[int, int], ...] = tuple((byte >> 4, byte & 15) for byte in range(256))
 
 
 def _bytes_to_nibbles(value: bytes) -> Iterator[int]:
@@ -38,7 +38,7 @@ def bytes_to_nibbles(value: bytes) -> Tuple[int, ...]:
 
 
 VALID_NIBBLES: set = set(range(16))
-REVERSE_NIBBLES_LOOKUP: dict = {value: key for key, value in NIBBLES_LOOKUPS.items()}
+REVERSE_NIBBLES_LOOKUP: dict = {value: key for key, value in enumerate(NIBBLES_LOOKUPS)}
 
 
 def nibbles_to_bytes(nibbles: Sequence[int]) -> bytes:
